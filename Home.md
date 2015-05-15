@@ -1583,3 +1583,45 @@ excludeFilter.xml
 		<Bug pattern="SE_NO_SERIALVERSIONID" />
 	</Match>
 </FindBugsFilter>
+
+buildgradle:
+dependencies {
+	pmd 'com.saxonica:saxonee:9.5.1.1'
+	pmd ('net.sourceforge.pmd:pmd:5.0.5') {
+		exclude group: 'net.sourceforge.saxon', module: 'saxon'
+	}
+}
+
+afterEvaluate {
+	if (project.plugins.hasPlugin('groovy')) {
+		apply plugin: 'codenarc'
+		codenarc {
+			toolVersion = '0.21'
+			configFile = rootProject.file('config/codenarc/codenarc.groovy')
+			reportFormat = 'html'
+		}
+	}
+}
+
+checkstyle {
+	configFile = rootProject.file('config/checkstyle/checkstyle.xml')
+	configProperties = [suppressionsFile: rootProject.file('config/checkstyle/suppressions.xml')]
+	toolVersion = '5.7'
+}
+
+checkstyleMain {
+	classpath += configurations.compile
+}
+
+findbugsTest {
+	enabled = false
+}
+
+findbugs {
+	includeFilter = file("$rootProject.projectDir/config/findbugs/includeFilter.xml")
+	excludeFilter = file("$rootProject.projectDir/config/findbugs/excludeFilter.xml")
+}
+
+pmd {
+	toolVersion = '5.0.5'
+}
